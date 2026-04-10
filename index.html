@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مستقبل الصوت - Bluetooth Audio Receiver</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .status-card {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .bluetooth-status {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .connected {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .disconnected {
+            background: #f44336;
+            color: white;
+        }
+        
+        .searching {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .device-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .audio-controls {
+            margin-top: 20px;
+        }
+        
+        .volume-control {
+            margin: 15px 0;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: transform 0.2s, background 0.2s;
+        }
+        
+        button:hover {
+            background: #5a67d8;
+            transform: scale(1.05);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .info-text {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #1976d2;
+        }
+        
+        .track-info {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: right;
+        }
+        
+        .track-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .track-artist {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 مستقبل الصوت</h1>
+        <div class="subtitle">استقبال الصوت عبر الشبكة المحلية</div>
+        
+        <div class="status-card">
+            <div>حالة البلوتوث</div>
+            <div class="bluetooth-status disconnected" id="btStatus">
+                ⚠️ غير متصل
+            </div>
+            <div class="device-info" id="deviceInfo">
+                لم يتم اكتشاف جهاز
+            </div>
+        </div>
+        
+        <div class="audio-controls">
+            <h3>التحكم بالصوت</h3>
+            <div class="volume-control">
+                <label>مستوى الصوت: <span id="volumeValue">50</span>%</label>
+                <input type="range" id="volumeSlider" min="0" max="100" value="50">
+            </div>
+            
+            <div style="text-align: center;">
+                <button id="playBtn">▶️ تشغيل</button>
+                <button id="pauseBtn">⏸️ إيقاف</button>
+                <button id="scanBtn">🔄 مسح</button>
+            </div>
+        </div>
+        
+        <div class="track-info" id="trackInfo">
+            <div class="track-title">📻 في انتظار الاتصال...</div>
+            <div class="track-artist">قم بتشغيل الصوت من الجهاز الآخر</div>
+        </div>
+        
+        <div class="info-text">
+            <strong>⚠️ ملاحظة مهمة:</strong><br>
+            هذا الموقع لا يمكنه تحويل الجهاز إلى سماعة بلوتوث. للاستفادة منه:
+            <ol style="margin-top: 10px; margin-right: 20px;">
+                <li>ثبّت تطبيق مساعد على الجهاز (مثل SoundWire أو AudioRelay)</li>
+                <li>شغّل التطبيق كخادم صوت (Audio Server)</li>
+                <li>أدخل عنوان IP الخاص بالخادم في الحقل أدناه</li>
+                <li>استمع إلى الصوت القادم من جهازك الآخر</li>
+            </ol>
+        </div>
+        
+        <div style="margin-top: 15px;">
+            <label>عنوان خادم الصوت:</label>
+            <input type="text" id="serverUrl" placeholder="مثال: http://192.168.1.100:8000/stream" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px;">
+            <button id="connectStreamBtn" style="width: 100%; margin-top: 10px;">🔗 الاتصال بالخادم</button>
+        </div>
+    </div>
+    
+    <script>
+        // عناصر DOM
+        const btStatus = document.getElementById('btStatus');
+        const deviceInfo = document.getElementById('deviceInfo');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const scanBtn = document.getElementById('scanBtn');
+        const trackInfo = document.getElementById('trackInfo');
+        const serverUrlInput = document.getElementById('serverUrl');
+        const connectStreamBtn = document.getElementById('connectStreamBtn');
+        
+        let audioElement = null;
+        let currentStreamUrl = '';
+        
+        // التحكم بمستوى الصوت
+        volumeSlider.addEventListener('input', function() {
+            const volume = this.value / 100;
+            volumeValue.textContent = this.value;
+            if (audioElement) {
+                audioElement.volume = volume;
+            }
+        });
+        
+        // تشغيل الصوت
+        playBtn.addEventListener('click', function() {
+            if (audioElement && currentStreamUrl) {
+                audioElement.play().catch(e => console.log('خطأ في التشغيل:', e));
+                updateTrackInfo('تشغيل', 'جاري تشغيل دفق الصوت...');
+            } else {
+                alert('الرجاء الاتصال بخادم الصوت أولاً');
+            }
+        });
+        
+        // إيقاف الصوت
+        pauseBtn.addEventListener('click', function() {
+            if (audioElement) {
+                audioElement.pause();
+                updateTrackInfo('متوقف', 'تم إيقاف التشغيل مؤقتاً');
+            }
+        });
+        
+        // الاتصال بخادم الصوت
+        connectStreamBtn.addEventListener('click', function() {
+            const serverUrl = serverUrlInput.value.trim();
+            if (!serverUrl) {
+                alert('الرجاء إدخال عنوان خادم الصوت');
+                return;
+            }
+            
+            connectToAudioStream(serverUrl);
+        });
+        
+        // مسح أجهزة البلوتوث (محاكاة - يتطلب تطبيق مساعد)
+        scanBtn.addEventListener('click', async function() {
+            btStatus.textContent = '🔄 جاري البحث...';
+            btStatus.className = 'bluetooth-status searching';
+            
+            // محاكاة البحث عن أجهزة البلوتوث
+            setTimeout(() => {
+                btStatus.textContent = '⚠️ غير متصل';
+                btStatus.className = 'bluetooth-status disconnected';
+                deviceInfo.innerHTML = 'لم يتم العثور على أجهزة. تأكد من تشغيل تطبيق الخادم.';
+            }, 2000);
+            
+            // في تطبيق حقيقي، هنا سيتم استخدام Bluetooth API
+            if (navigator.bluetooth) {
+                try {
+                    // هذا لا يعمل لبروتوكول A2DP Sink
+                    console.log('محاولة الاتصال بجهاز بلوتوث...');
+                } catch(error) {
+                    console.log('خطأ في البلوتوث:', error);
+                }
+            }
+        });
+        
+        // وظيفة الاتصال بتيار الصوت
+        function connectToAudioStream(url) {
+            try {
+                // إنشاء عنصر صوت جديد
+                if (audioElement) {
+                    audioElement.pause();
+                    audioElement.src = '';
+                }
+                
+                audioElement = new Audio();
+                audioElement.src = url;
+                audioElement.volume = volumeSlider.value / 100;
+                
+                // إضافة مستمعي الأحداث
+                audioElement.addEventListener('canplay', function() {
+                    console.log('يمكن البدء بالتشغيل');
+                    updateTrackInfo('جاهز', 'دفق الصوت جاهز للتشغيل');
+                });
+                
+                audioElement.addEventListener('error', function(e) {
+                    console.error('خطأ في تشغيل الصوت:', e);
+                    updateTrackInfo('خطأ', 'لا يمكن الاتصال بخادم الصوت');
+                    alert('فشل الاتصال بخادم الصوت. تأكد من أن الخادم يعمل والعنوان صحيح.');
+                });
+                
+                audioElement.addEventListener('playing', function() {
+                    updateTrackInfo('يعمل', 'يتم تشغيل الصوت الآن');
+                    btStatus.textContent = '🎵 متصل ومشغل';
+                    btStatus.className = 'bluetooth-status connected';
+                });
+                
+                currentStreamUrl = url;
+                updateTrackInfo('متصل', 'تم الاتصال بخادم الصوت');
+                
+                // محاولة التشغيل التلقائي (قد تمنعه بعض المتصفحات)
+                audioElement.play().catch(e => {
+                    console.log('التشغيل التلقائي محظور، اضغط على زر التشغيل');
+                    updateTrackInfo('متصل', 'اضغط زر التشغيل لبدء الاستماع');
+                });
+                
+            } catch(error) {
+                console.error('خطأ في الاتصال:', error);
+                alert('حدث خطأ أثناء الاتصال بخادم الصوت');
+            }
+        }
+        
+        // تحديث معلومات الأغنية
+        function updateTrackInfo(title, artist) {
+            trackInfo.innerHTML = `
+                <div class="track-title">🎵 ${title}</div>
+                <div class="track-artist">${artist}</div>
+            `;
+        }
+        
+        // محاولة الاتصال التلقائي بخادم محلي (اختياري)
+        function autoConnectToDefaultServer() {
+            // يمكنك تعيين عنوان خادم افتراضي هنا
+            const defaultServer = localStorage.getItem('lastServerUrl');
+            if (defaultServer) {
+                serverUrlInput.value = defaultServer;
+                // لا نتواصل تلقائياً لتجنب مشاكل الإذن
+            }
+        }
+        
+        // حفظ آخر عنوان خادم
+        function saveServerUrl(url) {
+            localStorage.setItem('lastServerUrl', url);
+        }
+        
+        // مراقبة تغيير عنوان الخادم
+        serverUrlInput.addEventListener('change', function() {
+            saveServerUrl(this.value);
+        });
+        
+        // التحقق من دعم Web Bluetooth API (للمعلومات فقط)
+        if (navigator.bluetooth) {
+            console.log('Web Bluetooth مدعوم في هذا المتصفح');
+        } else {
+            console.log('Web Bluetooth غير مدعوم في هذا المتصفح');
+        }
+        
+        // تهيئة الصفحة
+        autoConnectToDefaultServer();
+        updateTrackInfo('في الانتظار', 'قم بالاتصال بخادم الصوت وابدأ التشغيل');
+        
+        // إضافة معلومات عن الأجهزة المتاحة (في حالة استخدام Web Bluetooth لأغراض أخرى)
+        async function discoverBluetoothDevices() {
+            if (!navigator.bluetooth) return;
+            
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['battery_service']
+                });
+                
+                deviceInfo.innerHTML = `
+                    <strong>الجهاز:</strong> ${device.name || 'غير معروف'}<br>
+                    <strong>المعرف:</strong> ${device.id}<br>
+                    <small>تم الاتصال لكن A2DP Sink غير مدعوم</small>
+                `;
+                
+                device.addEventListener('gattserverdisconnected', () => {
+                    deviceInfo.innerHTML = 'انقطع الاتصال بالجهاز';
+                });
+                
+            } catch(error) {
+                console.log('خطأ في اكتشاف البلوتوث:', error);
+            }
+        }
+        
+        // يمكن إضافة زر لاكتشاف أجهزة بلوتوث لأغراض العرض فقط
+        // (لن تعمل كسماعة حقيقية)
+    </script>
+</body>
+</html>
