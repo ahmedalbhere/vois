@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>سماعة بلوتوث عبر الإنترنت</title>
+<style>
+body { text-align:center; font-family:Arial; }
+button { padding:10px; margin:10px; }
+</style>
+</head>
+
+<body>
+
+<h2>🎧 سماعة موبايل</h2>
+
+<button onclick="createRoom()">📤 إرسال الصوت</button>
+<button onclick="joinRoom()">📥 استقبال الصوت</button>
+
+<p id="roomId"></p>
+
+<audio id="remoteAudio" autoplay></audio>
+
+<script type="module">
+
+// 🔥 Firebase config (من مشروعك)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getDatabase, ref, set, onValue, push
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  databaseURL: "https://coffee-dda5d-default-rtdb.firebaseio.com/"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// 🔥 WebRTC
+let pc = new RTCPeerConnection();
+let roomRef;
+
+async function createRoom() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+  const roomId = Math.random().toString(36).substr(2, 6);
+  document.getElementById("roomId").innerText = "Room ID: " + roomId;
+
+  roomRef = ref(db, "rooms/" + roomId);
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+
+  await set(roomRef, { offer: offer });
+
+  pc.onicecandidate = event => {
+    if (event.candidate) {
+      push(ref(db, "rooms/" + roomId + "/candidates"), event.candidate.toJSON());
+    }
+  };
+
+  onValue(roomRef, async snapshot => {
+    const data = snapshot.val();
+    if (data.answer && !pc.currentRemoteDescription) {
+      await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+    }
+  });
+}
+
+async function joinRoom() {
+  const roomId = prompt("ادخل رقم الغرفة");
+  roomRef = ref(db, "rooms/" + roomId);
+
+  const audio = document.getElementById("remoteAudio");
+
+  pc.ontrack = event => {
+    audio.srcObject = event.streams[0];
+  };
+
+  const snapshot = await new Promise(resolve =>
+    onValue(roomRef, snap => resolve(snap), { onlyOnce: true })
+  );
+
+  const data = snapshot.val();
+
+  await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+
+  await set(ref(db, "rooms/" + roomId + "/answer"), answer);
+
+  pc.onicecandidate = event => {
+    if (event.candidate) {
+      push(ref(db, "rooms/" + roomId + "/candidates"), event.candidate.toJSON());
+    }
+  };
+
+  onValue(ref(db, "rooms/" + roomId + "/candidates"), snapshot => {
+    snapshot.forEach(child => {
+      pc.addIceCandidate(new RTCIceCandidate(child.val()));
+    });
+  });
+}
+
+</script>
+
+</body>
+</html>
