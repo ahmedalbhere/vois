@@ -2,390 +2,748 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مستقبل الصوت - Bluetooth Audio Receiver</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>صيدلتي - نظام الفواتير الذكي</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             padding: 20px;
         }
-        
+
         .container {
-            background: rgba(255, 255, 255, 0.95);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* بطاقة الكاميرا */
+        .camera-card {
+            background: white;
             border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            max-width: 500px;
-            width: 100%;
-        }
-        
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 14px;
-        }
-        
-        .status-card {
-            background: #f5f5f5;
-            border-radius: 15px;
             padding: 20px;
             margin-bottom: 20px;
-            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
         }
-        
-        .bluetooth-status {
-            display: inline-block;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: bold;
-            margin-top: 10px;
+
+        .camera-title {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        
-        .connected {
-            background: #4caf50;
-            color: white;
-        }
-        
-        .disconnected {
-            background: #f44336;
-            color: white;
-        }
-        
-        .searching {
-            background: #ff9800;
-            color: white;
-        }
-        
-        .device-info {
-            margin-top: 15px;
-            padding: 10px;
-            background: white;
-            border-radius: 10px;
-        }
-        
-        .audio-controls {
-            margin-top: 20px;
-        }
-        
-        .volume-control {
-            margin: 15px 0;
-        }
-        
-        input[type="range"] {
+
+        #reader {
             width: 100%;
-            margin: 10px 0;
+            max-width: 500px;
+            margin: 0 auto;
         }
-        
+
+        /* أزرار التحكم بالكاميرا */
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
         button {
             background: #667eea;
             color: white;
             border: none;
-            padding: 12px 24px;
-            border-radius: 25px;
+            padding: 10px 20px;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 16px;
-            margin: 5px;
-            transition: transform 0.2s, background 0.2s;
+            font-size: 1em;
+            transition: all 0.3s ease;
         }
-        
+
         button:hover {
             background: #5a67d8;
-            transform: scale(1.05);
+            transform: translateY(-2px);
         }
-        
-        button:active {
-            transform: scale(0.95);
+
+        button.danger {
+            background: #e53e3e;
         }
-        
-        .info-text {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
-            font-size: 12px;
-            color: #1976d2;
+
+        button.danger:hover {
+            background: #c53030;
         }
-        
-        .track-info {
+
+        button.success {
+            background: #48bb78;
+        }
+
+        button.success:hover {
+            background: #38a169;
+        }
+
+        /* الفاتورة */
+        .invoice-card {
             background: white;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 15px;
-            text-align: right;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
         }
-        
-        .track-title {
-            font-size: 18px;
-            font-weight: bold;
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .invoice-header h2 {
             color: #333;
         }
-        
-        .track-artist {
-            color: #666;
-            margin-top: 5px;
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f7fafc;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .delete-btn {
+            background: #e53e3e;
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+
+        .total-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .total-section h3 {
+            font-size: 1.5em;
+            color: #2d3748;
+        }
+
+        .total-section span {
+            color: #48bb78;
+            font-size: 1.3em;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* نافذة إضافة دواء يدوي */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        /* رسائل */
+        .message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #48bb78;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            th, td {
+                padding: 8px;
+                font-size: 0.9em;
+            }
+            
+            button {
+                padding: 8px 15px;
+                font-size: 0.9em;
+            }
         }
     </style>
+    <script src="https://unpkg.com/html5-qrcode/minified/html5-qrcode.min.js"></script>
 </head>
 <body>
     <div class="container">
-        <h1>🎵 مستقبل الصوت</h1>
-        <div class="subtitle">استقبال الصوت عبر الشبكة المحلية</div>
-        
-        <div class="status-card">
-            <div>حالة البلوتوث</div>
-            <div class="bluetooth-status disconnected" id="btStatus">
-                ⚠️ غير متصل
+        <!-- قسم الكاميرا -->
+        <div class="camera-card">
+            <div class="camera-title">
+                📷 ماسح الباركود
             </div>
-            <div class="device-info" id="deviceInfo">
-                لم يتم اكتشاف جهاز
-            </div>
-        </div>
-        
-        <div class="audio-controls">
-            <h3>التحكم بالصوت</h3>
-            <div class="volume-control">
-                <label>مستوى الصوت: <span id="volumeValue">50</span>%</label>
-                <input type="range" id="volumeSlider" min="0" max="100" value="50">
-            </div>
-            
-            <div style="text-align: center;">
-                <button id="playBtn">▶️ تشغيل</button>
-                <button id="pauseBtn">⏸️ إيقاف</button>
-                <button id="scanBtn">🔄 مسح</button>
+            <div id="reader"></div>
+            <div class="camera-controls">
+                <button id="startCameraBtn">▶ تشغيل الكاميرا</button>
+                <button id="stopCameraBtn" class="danger">⏹ إيقاف الكاميرا</button>
+                <button id="addManualBtn" class="success">➕ إضافة دواء يدوياً</button>
             </div>
         </div>
-        
-        <div class="track-info" id="trackInfo">
-            <div class="track-title">📻 في انتظار الاتصال...</div>
-            <div class="track-artist">قم بتشغيل الصوت من الجهاز الآخر</div>
-        </div>
-        
-        <div class="info-text">
-            <strong>⚠️ ملاحظة مهمة:</strong><br>
-            هذا الموقع لا يمكنه تحويل الجهاز إلى سماعة بلوتوث. للاستفادة منه:
-            <ol style="margin-top: 10px; margin-right: 20px;">
-                <li>ثبّت تطبيق مساعد على الجهاز (مثل SoundWire أو AudioRelay)</li>
-                <li>شغّل التطبيق كخادم صوت (Audio Server)</li>
-                <li>أدخل عنوان IP الخاص بالخادم في الحقل أدناه</li>
-                <li>استمع إلى الصوت القادم من جهازك الآخر</li>
-            </ol>
-        </div>
-        
-        <div style="margin-top: 15px;">
-            <label>عنوان خادم الصوت:</label>
-            <input type="text" id="serverUrl" placeholder="مثال: http://192.168.1.100:8000/stream" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px;">
-            <button id="connectStreamBtn" style="width: 100%; margin-top: 10px;">🔗 الاتصال بالخادم</button>
+
+        <!-- الفاتورة -->
+        <div class="invoice-card">
+            <div class="invoice-header">
+                <h2>🧾 الفاتورة الحالية</h2>
+                <button id="clearInvoiceBtn" class="danger">🗑 مسح الفاتورة</button>
+            </div>
+            <div class="table-container">
+                <table id="invoiceTable">
+                    <thead>
+                        <tr>
+                            <th>الباركود</th>
+                            <th>اسم الدواء</th>
+                            <th>السعر (ج.م)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoiceBody">
+                        <tr><td colspan="4" style="text-align: center;">الفاتورة فارغة</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="total-section">
+                <h3>الإجمالي: <span id="totalAmount">0.00</span> ج.م</h3>
+            </div>
+            <div class="actions">
+                <button id="printInvoiceBtn">🖨 طباعة الفاتورة</button>
+                <button id="saveInvoiceBtn">💾 حفظ الفاتورة</button>
+                <button id="loadInvoiceBtn">📂 استعادة فاتورة سابقة</button>
+            </div>
         </div>
     </div>
-    
+
+    <!-- نافذة إضافة دواء يدوي -->
+    <div id="manualModal" class="modal">
+        <div class="modal-content">
+            <h3>➕ إضافة دواء جديد</h3>
+            <input type="text" id="manualBarcode" placeholder="الباركود (رقم)" dir="ltr">
+            <input type="text" id="manualName" placeholder="اسم الدواء">
+            <input type="number" id="manualPrice" placeholder="السعر (ج.م)" step="0.01">
+            <button id="saveManualBtn">💾 حفظ وإضافة للفاتورة</button>
+            <button id="closeModalBtn" style="background: #718096; margin-top: 10px;">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- رسالة -->
+    <div id="message" class="message"></div>
+
     <script>
-        // عناصر DOM
-        const btStatus = document.getElementById('btStatus');
-        const deviceInfo = document.getElementById('deviceInfo');
-        const volumeSlider = document.getElementById('volumeSlider');
-        const volumeValue = document.getElementById('volumeValue');
-        const playBtn = document.getElementById('playBtn');
-        const pauseBtn = document.getElementById('pauseBtn');
-        const scanBtn = document.getElementById('scanBtn');
-        const trackInfo = document.getElementById('trackInfo');
-        const serverUrlInput = document.getElementById('serverUrl');
-        const connectStreamBtn = document.getElementById('connectStreamBtn');
+        // ========================
+        // قاعدة البيانات المحلية (IndexedDB)
+        // ========================
+        let db;
+        let currentInvoice = []; // مصفوفة الفاتورة الحالية
         
-        let audioElement = null;
-        let currentStreamUrl = '';
+        // فتح قاعدة البيانات
+        const request = indexedDB.open('PharmacyDB', 2);
         
-        // التحكم بمستوى الصوت
-        volumeSlider.addEventListener('input', function() {
-            const volume = this.value / 100;
-            volumeValue.textContent = this.value;
-            if (audioElement) {
-                audioElement.volume = volume;
+        request.onerror = (event) => {
+            console.error('خطأ في قاعدة البيانات:', event);
+            showMessage('خطأ في قاعدة البيانات', 'error');
+        };
+        
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log('قاعدة البيانات مفتوحة بنجاح');
+            loadSavedMedicinesCount();
+        };
+        
+        request.onupgradeneeded = (event) => {
+            db = event.target.result;
+            
+            // تخزين الأدوية
+            if (!db.objectStoreNames.contains('medicines')) {
+                const medicineStore = db.createObjectStore('medicines', { keyPath: 'barcode' });
+                medicineStore.createIndex('name', 'name');
+                console.log('تم إنشاء تخزين الأدوية');
+            }
+            
+            // تخزين الفواتير
+            if (!db.objectStoreNames.contains('invoices')) {
+                const invoiceStore = db.createObjectStore('invoices', { keyPath: 'id', autoIncrement: true });
+                invoiceStore.createIndex('date', 'date');
+                console.log('تم إنشاء تخزين الفواتير');
+            }
+        };
+        
+        // حفظ دواء في قاعدة البيانات
+        function saveMedicine(medicine) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['medicines'], 'readwrite');
+                const store = transaction.objectStore('medicines');
+                const request = store.put(medicine);
+                
+                request.onsuccess = () => {
+                    console.log('تم حفظ الدواء:', medicine.name);
+                    resolve(true);
+                };
+                
+                request.onerror = () => {
+                    console.error('خطأ في حفظ الدواء');
+                    reject(false);
+                };
+            });
+        }
+        
+        // البحث عن دواء بالباركود
+        function getMedicine(barcode) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['medicines'], 'readonly');
+                const store = transaction.objectStore('medicines');
+                const request = store.get(barcode);
+                
+                request.onsuccess = () => {
+                    resolve(request.result);
+                };
+                
+                request.onerror = () => {
+                    reject(null);
+                };
+            });
+        }
+        
+        // جلب جميع الأدوية (للإحصاء)
+        function getAllMedicines() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['medicines'], 'readonly');
+                const store = transaction.objectStore('medicines');
+                const request = store.getAll();
+                
+                request.onsuccess = () => {
+                    resolve(request.result);
+                };
+                
+                request.onerror = () => {
+                    reject([]);
+                };
+            });
+        }
+        
+        function loadSavedMedicinesCount() {
+            getAllMedicines().then(medicines => {
+                console.log(`عدد الأدوية المحفوظة: ${medicines.length}`);
+                if (medicines.length === 0) {
+                    // إضافة بعض الأدوية التجريبية
+                    addSampleMedicines();
+                }
+            });
+        }
+        
+        // إضافة أدوية تجريبية
+        function addSampleMedicines() {
+            const samples = [
+                { barcode: '6281052000123', name: 'بروفين 400 مجم', price: 12.50 },
+                { barcode: '6224001510676', name: 'بانادول 500 مجم', price: 8.75 },
+                { barcode: '6281041000234', name: 'أدول 500 مجم', price: 7.00 },
+                { barcode: '6223002123456', name: 'سيتال 500 مجم', price: 9.50 }
+            ];
+            
+            samples.forEach(med => {
+                saveMedicine(med).then(() => {
+                    console.log('تم إضافة دواء تجريبي:', med.name);
+                });
+            });
+        }
+        
+        // حفظ فاتورة
+        function saveInvoice(invoiceData) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['invoices'], 'readwrite');
+                const store = transaction.objectStore('invoices');
+                const invoice = {
+                    date: new Date().toISOString(),
+                    items: invoiceData,
+                    total: calculateTotal(invoiceData)
+                };
+                const request = store.add(invoice);
+                
+                request.onsuccess = () => {
+                    resolve(true);
+                };
+                
+                request.onerror = () => {
+                    reject(false);
+                };
+            });
+        }
+        
+        // جلب آخر فاتورة
+        function getLastInvoice() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['invoices'], 'readonly');
+                const store = transaction.objectStore('invoices');
+                const index = store.index('date');
+                const request = index.openCursor(null, 'prev');
+                
+                request.onsuccess = (event) => {
+                    const cursor = event.target.result;
+                    if (cursor) {
+                        resolve(cursor.value);
+                    } else {
+                        resolve(null);
+                    }
+                };
+                
+                request.onerror = () => {
+                    reject(null);
+                };
+            });
+        }
+        
+        // ========================
+        // الكاميرا والمسح
+        // ========================
+        let html5QrcodeScanner = null;
+        let isScanning = false;
+        
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        const stopCameraBtn = document.getElementById('stopCameraBtn');
+        
+        startCameraBtn.addEventListener('click', () => {
+            if (!isScanning) {
+                startScanner();
             }
         });
         
-        // تشغيل الصوت
-        playBtn.addEventListener('click', function() {
-            if (audioElement && currentStreamUrl) {
-                audioElement.play().catch(e => console.log('خطأ في التشغيل:', e));
-                updateTrackInfo('تشغيل', 'جاري تشغيل دفق الصوت...');
+        stopCameraBtn.addEventListener('click', () => {
+            if (isScanning && html5QrcodeScanner) {
+                html5QrcodeScanner.stop().then(() => {
+                    isScanning = false;
+                    showMessage('تم إيقاف الكاميرا');
+                }).catch(err => {
+                    console.error('خطأ في إيقاف الكاميرا:', err);
+                });
+            }
+        });
+        
+        function startScanner() {
+            html5QrcodeScanner = new Html5Qrcode("reader");
+            const config = {
+                fps: 10,
+                qrbox: { width: 250, height: 150 },
+                aspectRatio: 1.0
+            };
+            
+            html5QrcodeScanner.start(
+                { facingMode: "environment" },
+                config,
+                onScanSuccess,
+                onScanError
+            ).then(() => {
+                isScanning = true;
+                showMessage('الكاميرا تعمل - قم بمسح الباركود');
+            }).catch(err => {
+                console.error('خطأ في تشغيل الكاميرا:', err);
+                showMessage('لا يمكن الوصول إلى الكاميرا. تأكد من الأذونات.', 'error');
+            });
+        }
+        
+        async function onScanSuccess(decodedText) {
+            // منع التكرار السريع
+            if (window.processingScan) return;
+            window.processingScan = true;
+            
+            console.log('تم مسح الباركود:', decodedText);
+            
+            // البحث عن الدواء
+            const medicine = await getMedicine(decodedText);
+            
+            if (medicine) {
+                // إضافة للفاتورة
+                addToInvoice(medicine);
+                showMessage(`✓ تم إضافة ${medicine.name}`);
             } else {
-                alert('الرجاء الاتصال بخادم الصوت أولاً');
+                // دواء غير موجود - طلب إدخال البيانات
+                showManualAddDialog(decodedText);
             }
-        });
+            
+            setTimeout(() => {
+                window.processingScan = false;
+            }, 1000);
+        }
         
-        // إيقاف الصوت
-        pauseBtn.addEventListener('click', function() {
-            if (audioElement) {
-                audioElement.pause();
-                updateTrackInfo('متوقف', 'تم إيقاف التشغيل مؤقتاً');
-            }
-        });
+        function onScanError(error) {
+            // تجاهل أخطاء المسح العادية
+            console.log('خطأ مسح:', error);
+        }
         
-        // الاتصال بخادم الصوت
-        connectStreamBtn.addEventListener('click', function() {
-            const serverUrl = serverUrlInput.value.trim();
-            if (!serverUrl) {
-                alert('الرجاء إدخال عنوان خادم الصوت');
+        // ========================
+        // إدارة الفاتورة
+        // ========================
+        
+        function addToInvoice(medicine) {
+            // التحقق إذا كان موجوداً مسبقاً (اختياري: يمكن السماح بتكرار)
+            currentInvoice.push({
+                barcode: medicine.barcode,
+                name: medicine.name,
+                price: medicine.price
+            });
+            updateInvoiceDisplay();
+            showMessage(`تم إضافة ${medicine.name} بسعر ${medicine.price} ج.م`);
+        }
+        
+        function removeFromInvoice(index) {
+            const removed = currentInvoice.splice(index, 1)[0];
+            updateInvoiceDisplay();
+            showMessage(`تم حذف ${removed.name} من الفاتورة`);
+        }
+        
+        function calculateTotal(invoice) {
+            return invoice.reduce((sum, item) => sum + item.price, 0);
+        }
+        
+        function updateInvoiceDisplay() {
+            const tbody = document.getElementById('invoiceBody');
+            const totalSpan = document.getElementById('totalAmount');
+            
+            if (currentInvoice.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">الفاتورة فارغة</td></tr>';
+                totalSpan.innerText = '0.00';
                 return;
             }
             
-            connectToAudioStream(serverUrl);
-        });
-        
-        // مسح أجهزة البلوتوث (محاكاة - يتطلب تطبيق مساعد)
-        scanBtn.addEventListener('click', async function() {
-            btStatus.textContent = '🔄 جاري البحث...';
-            btStatus.className = 'bluetooth-status searching';
-            
-            // محاكاة البحث عن أجهزة البلوتوث
-            setTimeout(() => {
-                btStatus.textContent = '⚠️ غير متصل';
-                btStatus.className = 'bluetooth-status disconnected';
-                deviceInfo.innerHTML = 'لم يتم العثور على أجهزة. تأكد من تشغيل تطبيق الخادم.';
-            }, 2000);
-            
-            // في تطبيق حقيقي، هنا سيتم استخدام Bluetooth API
-            if (navigator.bluetooth) {
-                try {
-                    // هذا لا يعمل لبروتوكول A2DP Sink
-                    console.log('محاولة الاتصال بجهاز بلوتوث...');
-                } catch(error) {
-                    console.log('خطأ في البلوتوث:', error);
-                }
-            }
-        });
-        
-        // وظيفة الاتصال بتيار الصوت
-        function connectToAudioStream(url) {
-            try {
-                // إنشاء عنصر صوت جديد
-                if (audioElement) {
-                    audioElement.pause();
-                    audioElement.src = '';
-                }
-                
-                audioElement = new Audio();
-                audioElement.src = url;
-                audioElement.volume = volumeSlider.value / 100;
-                
-                // إضافة مستمعي الأحداث
-                audioElement.addEventListener('canplay', function() {
-                    console.log('يمكن البدء بالتشغيل');
-                    updateTrackInfo('جاهز', 'دفق الصوت جاهز للتشغيل');
-                });
-                
-                audioElement.addEventListener('error', function(e) {
-                    console.error('خطأ في تشغيل الصوت:', e);
-                    updateTrackInfo('خطأ', 'لا يمكن الاتصال بخادم الصوت');
-                    alert('فشل الاتصال بخادم الصوت. تأكد من أن الخادم يعمل والعنوان صحيح.');
-                });
-                
-                audioElement.addEventListener('playing', function() {
-                    updateTrackInfo('يعمل', 'يتم تشغيل الصوت الآن');
-                    btStatus.textContent = '🎵 متصل ومشغل';
-                    btStatus.className = 'bluetooth-status connected';
-                });
-                
-                currentStreamUrl = url;
-                updateTrackInfo('متصل', 'تم الاتصال بخادم الصوت');
-                
-                // محاولة التشغيل التلقائي (قد تمنعه بعض المتصفحات)
-                audioElement.play().catch(e => {
-                    console.log('التشغيل التلقائي محظور، اضغط على زر التشغيل');
-                    updateTrackInfo('متصل', 'اضغط زر التشغيل لبدء الاستماع');
-                });
-                
-            } catch(error) {
-                console.error('خطأ في الاتصال:', error);
-                alert('حدث خطأ أثناء الاتصال بخادم الصوت');
-            }
-        }
-        
-        // تحديث معلومات الأغنية
-        function updateTrackInfo(title, artist) {
-            trackInfo.innerHTML = `
-                <div class="track-title">🎵 ${title}</div>
-                <div class="track-artist">${artist}</div>
-            `;
-        }
-        
-        // محاولة الاتصال التلقائي بخادم محلي (اختياري)
-        function autoConnectToDefaultServer() {
-            // يمكنك تعيين عنوان خادم افتراضي هنا
-            const defaultServer = localStorage.getItem('lastServerUrl');
-            if (defaultServer) {
-                serverUrlInput.value = defaultServer;
-                // لا نتواصل تلقائياً لتجنب مشاكل الإذن
-            }
-        }
-        
-        // حفظ آخر عنوان خادم
-        function saveServerUrl(url) {
-            localStorage.setItem('lastServerUrl', url);
-        }
-        
-        // مراقبة تغيير عنوان الخادم
-        serverUrlInput.addEventListener('change', function() {
-            saveServerUrl(this.value);
-        });
-        
-        // التحقق من دعم Web Bluetooth API (للمعلومات فقط)
-        if (navigator.bluetooth) {
-            console.log('Web Bluetooth مدعوم في هذا المتصفح');
-        } else {
-            console.log('Web Bluetooth غير مدعوم في هذا المتصفح');
-        }
-        
-        // تهيئة الصفحة
-        autoConnectToDefaultServer();
-        updateTrackInfo('في الانتظار', 'قم بالاتصال بخادم الصوت وابدأ التشغيل');
-        
-        // إضافة معلومات عن الأجهزة المتاحة (في حالة استخدام Web Bluetooth لأغراض أخرى)
-        async function discoverBluetoothDevices() {
-            if (!navigator.bluetooth) return;
-            
-            try {
-                const device = await navigator.bluetooth.requestDevice({
-                    acceptAllDevices: true,
-                    optionalServices: ['battery_service']
-                });
-                
-                deviceInfo.innerHTML = `
-                    <strong>الجهاز:</strong> ${device.name || 'غير معروف'}<br>
-                    <strong>المعرف:</strong> ${device.id}<br>
-                    <small>تم الاتصال لكن A2DP Sink غير مدعوم</small>
+            let html = '';
+            currentInvoice.forEach((item, index) => {
+                html += `
+                    <tr>
+                        <td>${item.barcode}</td>
+                        <td>${item.name}</td>
+                        <td>${item.price.toFixed(2)} ج.م</td>
+                        <td><button class="delete-btn" data-index="${index}">✖ حذف</button></td>
+                    </tr>
                 `;
-                
-                device.addEventListener('gattserverdisconnected', () => {
-                    deviceInfo.innerHTML = 'انقطع الاتصال بالجهاز';
+            });
+            tbody.innerHTML = html;
+            
+            const total = calculateTotal(currentInvoice);
+            totalSpan.innerText = total.toFixed(2);
+            
+            // إضافة حدث الحذف للأزرار الجديدة
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(btn.getAttribute('data-index'));
+                    removeFromInvoice(index);
                 });
-                
-            } catch(error) {
-                console.log('خطأ في اكتشاف البلوتوث:', error);
-            }
+            });
         }
         
-        // يمكن إضافة زر لاكتشاف أجهزة بلوتوث لأغراض العرض فقط
-        // (لن تعمل كسماعة حقيقية)
+        // ========================
+        // نافذة الإضافة اليدوية
+        // ========================
+        const modal = document.getElementById('manualModal');
+        const manualBarcode = document.getElementById('manualBarcode');
+        const manualName = document.getElementById('manualName');
+        const manualPrice = document.getElementById('manualPrice');
+        const saveManualBtn = document.getElementById('saveManualBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const addManualBtn = document.getElementById('addManualBtn');
+        
+        function showManualAddDialog(barcode = '') {
+            manualBarcode.value = barcode;
+            manualName.value = '';
+            manualPrice.value = '';
+            modal.style.display = 'flex';
+        }
+        
+        addManualBtn.addEventListener('click', () => {
+            showManualAddDialog('');
+        });
+        
+        closeModalBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+        
+        saveManualBtn.addEventListener('click', async () => {
+            const barcode = manualBarcode.value.trim();
+            const name = manualName.value.trim();
+            const price = parseFloat(manualPrice.value);
+            
+            if (!barcode || !name || isNaN(price) || price <= 0) {
+                showMessage('يرجى إدخال جميع البيانات بشكل صحيح', 'error');
+                return;
+            }
+            
+            const newMedicine = {
+                barcode: barcode,
+                name: name,
+                price: price
+            };
+            
+            // حفظ في قاعدة البيانات
+            await saveMedicine(newMedicine);
+            
+            // إضافة للفاتورة
+            addToInvoice(newMedicine);
+            
+            modal.style.display = 'none';
+            showMessage(`تم حفظ وإضافة ${name}`);
+        });
+        
+        // ========================
+        // أزرار التحكم بالفاتورة
+        // ========================
+        document.getElementById('clearInvoiceBtn').addEventListener('click', () => {
+            if (confirm('هل تريد مسح الفاتورة الحالية؟')) {
+                currentInvoice = [];
+                updateInvoiceDisplay();
+                showMessage('تم مسح الفاتورة');
+            }
+        });
+        
+        document.getElementById('printInvoiceBtn').addEventListener('click', () => {
+            if (currentInvoice.length === 0) {
+                showMessage('لا توجد أصناف للطباعة', 'error');
+                return;
+            }
+            
+            const total = calculateTotal(currentInvoice);
+            let printContent = `
+                <html dir="rtl">
+                <head><title>فاتورة الصيدلية</title>
+                <style>
+                    body { font-family: Arial; padding: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+                    .total { font-size: 1.2em; margin-top: 20px; text-align: left; }
+                </style>
+                </head>
+                <body>
+                <h2>صيدلتي - فاتورة</h2>
+                <p>التاريخ: ${new Date().toLocaleString()}</p>
+                <table>
+                    <tr><th>الاسم</th><th>السعر</th></tr>
+            `;
+            
+            currentInvoice.forEach(item => {
+                printContent += `<tr><td>${item.name}</td><td>${item.price.toFixed(2)} ج.م</td></tr>`;
+            });
+            
+            printContent += `
+                </table>
+                <div class="total">الإجمالي: ${total.toFixed(2)} ج.م</div>
+                </body></html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        });
+        
+        document.getElementById('saveInvoiceBtn').addEventListener('click', async () => {
+            if (currentInvoice.length === 0) {
+                showMessage('لا توجد أصناف لحفظها', 'error');
+                return;
+            }
+            
+            const success = await saveInvoice(currentInvoice);
+            if (success) {
+                showMessage('تم حفظ الفاتورة بنجاح');
+            } else {
+                showMessage('خطأ في حفظ الفاتورة', 'error');
+            }
+        });
+        
+        document.getElementById('loadInvoiceBtn').addEventListener('click', async () => {
+            const lastInvoice = await getLastInvoice();
+            if (lastInvoice && lastInvoice.items && lastInvoice.items.length > 0) {
+                if (confirm('سيتم استبدال الفاتورة الحالية. هل تريد المتابعة؟')) {
+                    currentInvoice = [...lastInvoice.items];
+                    updateInvoiceDisplay();
+                    showMessage(`تم استعادة فاتورة بتاريخ ${new Date(lastInvoice.date).toLocaleString()}`);
+                }
+            } else {
+                showMessage('لا توجد فواتير محفوظة', 'error');
+            }
+        });
+        
+        // ========================
+        // رسائل
+        // ========================
+        let messageTimeout;
+        function showMessage(msg, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.style.backgroundColor = type === 'error' ? '#e53e3e' : '#48bb78';
+            messageDiv.innerText = msg;
+            messageDiv.style.display = 'block';
+            
+            if (messageTimeout) clearTimeout(messageTimeout);
+            messageTimeout = setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 2500);
+        }
+        
+        // إغلاق المودال بالنقر خارج المحتوى
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+        
+        console.log('تم تحميل النظام بالكامل');
+        showMessage('نظام الصيدلي جاهز - يمكنك بدء المسح');
     </script>
 </body>
 </html>
